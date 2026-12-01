@@ -1137,6 +1137,25 @@ function shop(t){if(t==1&&SKOFF())t=2;const was=$('#sh').classList.contains('on'
 document.addEventListener('DOMContentLoaded',()=>{});
 function codeTab(el){el.innerHTML=`<div class="it" style="flex-direction:column;align-items:stretch;gap:10px;text-align:center"><div class="nf"><b>Hai un codice?</b><br><small>Scrivilo qui sotto per sbloccare una sorpresa</small></div><input id="cd" class="cd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Inserisci il codice" maxlength="24"><button class="btn sm" onclick="redeem()">Sblocca</button><small id="cdm">${[S.own[GRI]?'Skin segreta Glam Rush già sbloccata':'',S.own[CAI]?'Skin segreta Cataldia già sbloccata':'',S.own[BRI]?'Skin segreta Brigucca sbloccata':'',S.own[SAN]?'Skin segreta Alfry di Marca sbloccata':'',S.own[ANT]?'Skin segreta Babbo Anton sbloccata':'',S.own[BLK]?'Skin segreta Black Babbo sbloccata':'',S.own[RBI]?'Skin segreta Arcobaleno sbloccata':'',S.own[NI]?'Skin Notte già sbloccata':'',S.gl?'Giorgioland già sbloccata':''].filter(Boolean).join(' · ')}</small></div>`;const i=$('#cd');i.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();redeem()}})}
 $('#cd').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();redeem()}});
+const GCK='75ff128e85195169',GCA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const gcH=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+const gcMac=p=>gcH(GCK+'|'+p)%4294967296;
+const gcEnc=(k,a,n)=>{const p=k*16777216+a*65536+n,m=gcMac(p),b=p.toString(2).padStart(28,'0')+m.toString(2).padStart(32,'0');let c='';for(let i=0;i<60;i+=5)c+=GCA[parseInt(b.slice(i,i+5),2)];return c};
+const gcDec=c=>{c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length==16&&c.slice(0,4)=='GLAM')c=c.slice(4);if(c.length!=12)return null;let b='';for(const ch of c){const q=GCA.indexOf(ch);if(q<0)return null;b+=q.toString(2).padStart(5,'0')}const p=parseInt(b.slice(0,28),2),m=parseInt(b.slice(28),2);if(gcMac(p)!==m)return{bad:1,c};return{c,k:Math.floor(p/16777216),a:Math.floor(p/65536)%256,n:p%65536}};
+let gcF=0,gcT=0;
+function gcGo(v){const r=gcDec(v);if(!r)return false;const bad=()=>{toast('Codice non valido');sfx('hurt');return true};
+ if(Date.now()<gcT){toast('Troppi tentativi: riprova tra poco');sfx('hurt');return true}
+ if(r.bad){if(++gcF>=5){gcF=0;gcT=Date.now()+30000}return bad()}
+ S.gcu=S.gcu||[];if(S.gcu.includes(r.c)){toast('Codice già usato');sfx('hurt');return true}
+ const k=r.k,a=r.a;let msg='';
+ if(k==0){if(!a)return bad();S.coins+=a*100;msg='+'+a*100+' monete!'}
+ else if(k==1){if(!SK[a])return bad();if(SKOFF()){toast('Il negozio skin è chiuso');sfx('hurt');return true}S.own[a]=1;S.skin=a;msg='Skin sbloccata: '+SK[a].n+'!'}
+ else if(k==2){if(!a)return bad();S.afk=S.afk||{t:0,sp:0,w:0};S.afk.sp=(S.afk.sp||0)+a;msg='+'+a+' giri della ruota!'}
+ else if(k==3){const d=Math.min(15,a);if(d<1)return bad();S.advU=Math.max(+S.advU||0,d);msg='Calendario sbloccato fino al giorno '+d;try{advBadge();advR()}catch(e){}}
+ else if(k==4){const f=['w8','sec','aq','gl'][a];if(!f)return bad();S[f]=1;msg=['Mondo 8','Livello Segreto','Laguna di Jeffrey','Giorgioland'][a]+' sbloccato!'}
+ else if(k==5){const u=['dj','mg','hp','tr'][a>>6],mn=a&63;if(!mn)return bad();S.ut=S.ut||{};S.ut[u]=(S.ut[u]||0)+mn*60;msg='+'+mn+' min di potenziamento!'}
+ else return bad();
+ S.gcu.push(r.c);if(S.gcu.length>5000)S.gcu.shift();gcF=0;save();sfx('win');toast(msg);document.querySelectorAll('.cn').forEach(e=>e.textContent=S.coins);try{shop(tab||1)}catch(e){}return true}
 function redeem(){const i=$('#cd');if(!i)return;const v=(i.value||'').toLowerCase().replace(/\s+/g,'');if(!v)return toast('Scrivi un codice');
  if(SKOFF()&&(v=='arnolfospecial'||v=='mezzalunafertile'||v=='cataldia'||v==BRICODE||v==SANCODE||v==ANTCODE||v=='498579530379')){toast('Il negozio skin è chiuso');sfx('hurt')}
  else if(v=='arnolfospecial'){if(S.own[GRI]){S.skin=GRI;save();toast('Glam Rush già sbloccata: indossata!')}else{S.own[GRI]=1;S.skin=GRI;save();sfx('win');toast('Skin segreta sbloccata: Glam Rush!')}shop(tab||1)}
@@ -1155,6 +1174,7 @@ function redeem(){const i=$('#cd');if(!i)return;const v=(i.value||'').toLowerCas
  else if(v=='reginadelpassglam77'){if(SKOFF()){toast('Il negozio skin è chiuso');sfx('hurt')}else if(BP.every(r=>S.bp[r.i])){toast('Pass già sbloccato');sfx('hurt')}else{let c=0,w=0;for(const r of BP){if(S.bp[r.i])continue;S.bp[r.i]=1;if(r.t=='c'){S.coins+=r.n;c+=r.n}else if(r.t=='w'){S.afk.sp=(S.afk.sp||0)+r.n;w+=r.n}else S.own[r.k]=1}save();sfx('win');toast('Pass completato! +'+c+' monete, +'+w+' giri e tutte le skin')}shop(tab||1)}
  else if(v=='luckyrun'){if(S.clr){toast('Codice già usato');sfx('hurt')}else{S.clr=1;S.afk.sp=(S.afk.sp||0)+3;save();sfx('win');toast('+3 giri della ruota! Li trovi nella Zona AFK')}}
  else if(/^avvento-?\d{0,2}$/.test(v)){const n=v.replace(/\D/g,''),d=Math.min(15,n?+n:15);if(d<1){toast('Codice non valido');sfx('hurt')}else if(advD()>=d){toast('Calendario gia aperto fino al giorno '+d);sfx('hurt')}else{S.advU=Math.max(+S.advU||0,d);save();sfx('win');try{advBadge();advR()}catch(e){}toast(d>=15?'Calendario sbloccato: tutte le caselle!':'Calendario sbloccato fino al giorno '+d)}}
+ else if(gcGo(v)){}
  else{toast('Codice non valido');sfx('hurt')}i.value='';i.blur()}
 function buy(k,i){if(k=='s'&&SKOFF())return toast('Il negozio skin è chiuso');if(k=='s'){const s=SK[i];if(!S.own[i]){if(i==NI){if(SK.some((q,j)=>j!=NI&&!q.sec&&!S.own[j]))return toast('Compra prima tutte le altre skin, oppure usa il codice segreto')}if(S.coins<s.p)return toast('Monete insufficienti');S.coins-=s.p;S.own[i]=1}S.skin=i}
  else{const u=UP[i];if(HCM)return toast('Vietato nella Hardcore Mod');if(u[0]=='mg'&&alf())return toast('Con Alfry di Marca il magnete e sempre attivo');if(u[0]=='dj'&&alf())return toast('Con Alfry di Marca il doppio salto e sempre attivo');if(u[0]=='mg'&&bri())return toast('Con la skin Brigucca il magnete e sempre attivo');if(u[0]=='dj'&&bri())return toast('Con la skin Brigucca il doppio salto e sempre attivo');if(u[0]=='mg'&&cat())return toast('Con la skin Cataldia il magnete è sempre attivo');if(u[0]=='dj'&&(nt9()||rush()))return toast('Con la skin Notte il doppio salto è sempre attivo');if(S.ut[u[0]]>0)return toast('Già attivo: puoi ricomprarlo quando finisce');if(S.coins<u[3])return toast('Monete insufficienti');S.coins-=u[3];S.ut[u[0]]=u[6]}
