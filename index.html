@@ -1148,7 +1148,7 @@ async function gcRun(r){const bad=()=>{toast('Codice non valido');sfx('hurt')};
  if(Date.now()<gcT){toast('Troppi tentativi: riprova tra poco');sfx('hurt');return}
  if(r.bad){if(++gcF>=5){gcF=0;gcT=Date.now()+30000}return bad()}
  S.gcu=S.gcu||[];if(S.gcu.includes(r.c)){toast('Codice già usato');sfx('hurt');return}
- let ref=null;try{const db=window.claude?await claude.use('db'):null;if(db){ref=db.doc('gcu/'+r.c);if((await ref.get()).exists){toast('Codice già usato');sfx('hurt');return}}}catch(e){ref=null}
+ let ref=null;try{const db=window.claude?await claude.use('db'):null;if(!db){toast('Per usare le gift card serve essere online e collegati a Claude');sfx('hurt');return}ref=db.doc('gcu/'+r.c);const ls=await ref.acquire({ttlMs:8000});if(!ls.acquired){toast('Riprova tra un attimo');sfx('hurt');return}if((await ref.get()).exists){toast('Codice già usato');sfx('hurt');return}}catch(e){toast('Impossibile verificare il codice: riprova');sfx('hurt');return}
  const k=r.k,a=r.a;let msg='';
  if(k==0){if(!a)return bad();S.coins+=a*100;msg='+'+a*100+' monete!'}
  else if(k==1){if(!SK[a])return bad();if(SKOFF()){toast('Il negozio skin è chiuso');sfx('hurt');return}S.own[a]=1;S.skin=a;msg='Skin sbloccata: '+SK[a].n+'!'}
@@ -1158,7 +1158,7 @@ async function gcRun(r){const bad=()=>{toast('Codice non valido');sfx('hurt')};
  else if(k==5){const u=['dj','mg','hp','tr'][a>>6],mn=a&63;if(!mn)return bad();S.ut=S.ut||{};S.ut[u]=(S.ut[u]||0)+mn*60;msg='+'+mn+' min di potenziamento!'}
  else return bad();
  S.gcu.push(r.c);if(S.gcu.length>5000)S.gcu.shift();gcF=0;save();sfx('win');toast(msg);document.querySelectorAll('.cn').forEach(e=>e.textContent=S.coins);try{shop(tab||1)}catch(e){}
- if(ref){try{await ref.set({t:Date.now()})}catch(e){}}}
+ if(ref){try{await ref.set({t:Date.now()})}catch(e){try{await ref.set({t:Date.now()})}catch(e2){}}}}
 function redeem(){const i=$('#cd');if(!i)return;const v=(i.value||'').toLowerCase().replace(/\s+/g,'');if(!v)return toast('Scrivi un codice');
  if(SKOFF()&&(v=='arnolfospecial'||v=='mezzalunafertile'||v=='cataldia'||v==BRICODE||v==SANCODE||v==ANTCODE||v=='498579530379')){toast('Il negozio skin è chiuso');sfx('hurt')}
  else if(v=='arnolfospecial'){if(S.own[GRI]){S.skin=GRI;save();toast('Glam Rush già sbloccata: indossata!')}else{S.own[GRI]=1;S.skin=GRI;save();sfx('win');toast('Skin segreta sbloccata: Glam Rush!')}shop(tab||1)}
