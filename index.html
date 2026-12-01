@@ -1143,19 +1143,22 @@ const gcMac=p=>gcH(GCK+'|'+p)%4294967296;
 const gcEnc=(k,a,n)=>{const p=k*16777216+a*65536+n,m=gcMac(p),b=p.toString(2).padStart(28,'0')+m.toString(2).padStart(32,'0');let c='';for(let i=0;i<60;i+=5)c+=GCA[parseInt(b.slice(i,i+5),2)];return c};
 const gcDec=c=>{c=String(c).toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length==16&&c.slice(0,4)=='GLAM')c=c.slice(4);if(c.length!=12)return null;let b='';for(const ch of c){const q=GCA.indexOf(ch);if(q<0)return null;b+=q.toString(2).padStart(5,'0')}const p=parseInt(b.slice(0,28),2),m=parseInt(b.slice(28),2);if(gcMac(p)!==m)return{bad:1,c};return{c,k:Math.floor(p/16777216),a:Math.floor(p/65536)%256,n:p%65536}};
 let gcF=0,gcT=0;
-function gcGo(v){const r=gcDec(v);if(!r)return false;const bad=()=>{toast('Codice non valido');sfx('hurt');return true};
- if(Date.now()<gcT){toast('Troppi tentativi: riprova tra poco');sfx('hurt');return true}
+function gcGo(v){const r=gcDec(v);if(!r)return false;gcRun(r);return true}
+async function gcRun(r){const bad=()=>{toast('Codice non valido');sfx('hurt')};
+ if(Date.now()<gcT){toast('Troppi tentativi: riprova tra poco');sfx('hurt');return}
  if(r.bad){if(++gcF>=5){gcF=0;gcT=Date.now()+30000}return bad()}
- S.gcu=S.gcu||[];if(S.gcu.includes(r.c)){toast('Codice già usato');sfx('hurt');return true}
+ S.gcu=S.gcu||[];if(S.gcu.includes(r.c)){toast('Codice già usato');sfx('hurt');return}
+ let ref=null;try{const db=window.claude?await claude.use('db'):null;if(db){ref=db.doc('gcu/'+r.c);if((await ref.get()).exists){toast('Codice già usato');sfx('hurt');return}}}catch(e){ref=null}
  const k=r.k,a=r.a;let msg='';
  if(k==0){if(!a)return bad();S.coins+=a*100;msg='+'+a*100+' monete!'}
- else if(k==1){if(!SK[a])return bad();if(SKOFF()){toast('Il negozio skin è chiuso');sfx('hurt');return true}S.own[a]=1;S.skin=a;msg='Skin sbloccata: '+SK[a].n+'!'}
+ else if(k==1){if(!SK[a])return bad();if(SKOFF()){toast('Il negozio skin è chiuso');sfx('hurt');return}S.own[a]=1;S.skin=a;msg='Skin sbloccata: '+SK[a].n+'!'}
  else if(k==2){if(!a)return bad();S.afk=S.afk||{t:0,sp:0,w:0};S.afk.sp=(S.afk.sp||0)+a;msg='+'+a+' giri della ruota!'}
  else if(k==3){const d=Math.min(15,a);if(d<1)return bad();S.advU=Math.max(+S.advU||0,d);msg='Calendario sbloccato fino al giorno '+d;try{advBadge();advR()}catch(e){}}
  else if(k==4){const f=['w8','sec','aq','gl'][a];if(!f)return bad();S[f]=1;msg=['Mondo 8','Livello Segreto','Laguna di Jeffrey','Giorgioland'][a]+' sbloccato!'}
  else if(k==5){const u=['dj','mg','hp','tr'][a>>6],mn=a&63;if(!mn)return bad();S.ut=S.ut||{};S.ut[u]=(S.ut[u]||0)+mn*60;msg='+'+mn+' min di potenziamento!'}
  else return bad();
- S.gcu.push(r.c);if(S.gcu.length>5000)S.gcu.shift();gcF=0;save();sfx('win');toast(msg);document.querySelectorAll('.cn').forEach(e=>e.textContent=S.coins);try{shop(tab||1)}catch(e){}return true}
+ S.gcu.push(r.c);if(S.gcu.length>5000)S.gcu.shift();gcF=0;save();sfx('win');toast(msg);document.querySelectorAll('.cn').forEach(e=>e.textContent=S.coins);try{shop(tab||1)}catch(e){}
+ if(ref){try{await ref.set({t:Date.now()})}catch(e){}}}
 function redeem(){const i=$('#cd');if(!i)return;const v=(i.value||'').toLowerCase().replace(/\s+/g,'');if(!v)return toast('Scrivi un codice');
  if(SKOFF()&&(v=='arnolfospecial'||v=='mezzalunafertile'||v=='cataldia'||v==BRICODE||v==SANCODE||v==ANTCODE||v=='498579530379')){toast('Il negozio skin è chiuso');sfx('hurt')}
  else if(v=='arnolfospecial'){if(S.own[GRI]){S.skin=GRI;save();toast('Glam Rush già sbloccata: indossata!')}else{S.own[GRI]=1;S.skin=GRI;save();sfx('win');toast('Skin segreta sbloccata: Glam Rush!')}shop(tab||1)}
