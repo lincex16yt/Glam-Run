@@ -387,7 +387,7 @@ const SK=[{n:'Fucsia',p:0},{n:'Lilla',p:300},{n:'Turchese',p:500},{n:'Oro',p:800
   {n:'Natale',p:99993,sec:1,xm:1,t:{h:38,s:1.15,l:.78,a:0}},
  {n:'Alfry di Marca',p:99992,sec:1,san:1},
  {n:'Babbo Anton',p:99991,sec:1,ant:1},
- {n:'Elfo',p:99989,sec:1,adv:1},{n:'Albero di Natale',p:99988,sec:1,adv:1},{n:'Arnolfo Rudolf',p:99987,sec:1,adv:1},{n:'Black Babbo',p:99986,sec:1,adv:1},{n:'Arcobaleno',p:99985,sec:1},{n:'Touch ID',p:99984,sec:1,t:{h:172,s:1.25,l:1.08,a:.2}}];
+ {n:'Elfo',p:99989,sec:1,adv:1},{n:'Albero di Natale',p:99988,sec:1,adv:1},{n:'Arnolfo Rudolf',p:99987,sec:1,adv:1},{n:'Black Babbo',p:99986,sec:1,adv:1},{n:'Arcobaleno',p:99985,sec:1},{n:'Touch ID',p:99984,sec:1,t:{h:22,s:1.15,l:.62,a:0}}];
 const TID=SK.findIndex(k=>k.n=='Touch ID');
 const UP=[['dj','Doppio salto','Secondo salto in aria · 60 s di gioco',300,1,'dj',60],['mg','Magnete','Attira le monete vicine · 75 s di gioco',250,1,'magnet',75],['hp','Cuore extra','+1 cuore per livello · 90 s di gioco',150,1,'heart',90],['tr','Scia arcobaleno','Scia colorata · 90 s di gioco',200,1,'rainbow',90]];
 const SEC=101,AQ=102,GL=103,XL=104,XLV=false,XSI=SK.findIndex(k=>k.n=='Natale'),XM=(()=>{try{const d=new Date(),m=d.getMonth(),g=d.getDate();return m==11||(m==10&&g>=27)||(m==0&&g<=6)||/natale/i.test((location.hash||'')+(location.search||''))}catch(e){return false}})(),SECST=300,NI=SK.findIndex(k=>k.n=='Notte'),fmt=t=>{t=Math.ceil(t);return Math.floor(t/60)+':'+('0'+t%60).slice(-2)};
