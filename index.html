@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><script>if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('isand');if(!/iPhone|iPod/i.test(navigator.userAgent))document.documentElement.classList.add('shl')</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><script>(function(){var u=navigator.userAgent,e=document.documentElement,ap=/iPhone|iPad|iPod|Macintosh/.test(u);function f(){var a=/Android/i.test(u)||(navigator.userAgentData&&navigator.userAgentData.platform=='Android')||(!ap&&(navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(pointer:coarse)').matches))&&Math.min(innerWidth,innerHeight)<900);e.classList.toggle('isand',!!a)}f();addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,200)});if(!/iPhone|iPod/i.test(u))e.classList.add('shl')})()</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Glam Run</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=block" rel="stylesheet">
 <style>
@@ -1167,7 +1167,7 @@ function shop(t){if(t==1&&SKOFF())t=2;const was=$('#sh').classList.contains('on'
 document.addEventListener('DOMContentLoaded',()=>{});
 function codeTab(el){el.innerHTML=`<div class="it" style="flex-direction:column;align-items:stretch;gap:10px;text-align:center"><div class="nf"><b>Hai un codice?</b><br><small>Scrivilo qui sotto per sbloccare una sorpresa</small></div><input id="cd" class="cd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Inserisci il codice" maxlength="24"><button class="btn sm" onclick="redeem()">Sblocca</button><small id="cdm">${[S.own[GRI]?'Skin segreta Glam Rush già sbloccata':'',S.own[CAI]?'Skin segreta Cataldia già sbloccata':'',S.own[BRI]?'Skin segreta Brigucca sbloccata':'',S.own[SAN]?'Skin segreta Alfry di Marca sbloccata':'',S.own[ANT]?'Skin segreta Babbo Anton sbloccata':'',S.own[BLK]?'Skin segreta Black Babbo sbloccata':'',S.own[RBI]?'Skin segreta Arcobaleno sbloccata':'',S.own[NI]?'Skin Notte già sbloccata':'',S.gl?'Giorgioland già sbloccata':''].filter(Boolean).join(' · ')}</small></div>`;const i=$('#cd');i.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();redeem()}})}
 $('#cd').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();redeem()}});
-const FBP='glam-run',FBK='AIzaSyCVYc5JUyX8PpK56U_LXelRlklydWYbkWo',GCK='75ff128e85195169',GCA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const FBP='',FBK='',GCK='75ff128e85195169',GCA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const gcH=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
 const gcMac=p=>gcH(GCK+'|'+p)%4294967296;
 const gcEnc=(k,a,n)=>{const p=k*16777216+a*65536+n,m=gcMac(p),b=p.toString(2).padStart(28,'0')+m.toString(2).padStart(32,'0');let c='';for(let i=0;i<60;i+=5)c+=GCA[parseInt(b.slice(i,i+5),2)];return c};
@@ -1354,6 +1354,24 @@ html.isand #menu.scr{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)
 html.isand #menu h1{font-size:min(66px,18vh);line-height:1}
 html.isand #menu h1 br{display:none}
 html.isand #menu .logo{max-height:26vh;width:min(60vw,380px)}
+}
+/* Android orizzontale: logo piu' in alto, bottoni e calendario piu' piccoli */
+@media (orientation:landscape){
+html.isand #menu::before{display:none}
+html.isand #menu.scr{justify-content:flex-start;gap:min(4px,1vh);padding-top:calc(env(safe-area-inset-top,0px) + 2px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+html.isand #menu .avb{width:min(46px,10vh);height:min(46px,10vh);margin-top:0}
+html.isand #menu h1{font-size:min(54px,13vh);margin:0;line-height:1}
+html.isand #menu .logo{max-height:17vh;width:min(46vw,300px)}
+html.isand #menu .btn:not(.sm):not(.advb){font-size:min(16px,3.8vh);padding:min(6px,1.1vh) 16px;min-width:min(150px,30vw);border-width:min(3px,.6vh)}
+html.isand #menu .advb{min-width:0;width:auto;padding:4px 9px;gap:0;font-size:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+html.isand #menu .advb .ic2{width:22px;height:22px}
+html.isand #menu .ctb{font-size:min(12px,3.2vh);padding:4px 10px;right:calc(max(12px,env(safe-area-inset-right,0px)) + 54px)}
+}
+/* Android verticale: avatar sotto i bottoni in alto, calendario piccolo che non copre Negozio */
+@media (orientation:portrait){
+html.isand #menu .avb{margin-top:min(56px,7.5vh)}
+html.isand #menu .advb{min-width:0;width:auto;padding:5px 9px;gap:0;font-size:12px;left:calc(max(12px,env(safe-area-inset-left,0px)) + 0px);bottom:calc(env(safe-area-inset-bottom,0px) + 46px)}
+html.isand #menu .advb .ic2{width:26px;height:26px}
 }
 </style>
 <div class="scr" id="vl"><div class="panel"><h2>Multigiocatore</h2><div id="vl1"><input id="vln" class="cd" maxlength="12" placeholder="Il tuo nome" autocomplete="off"><p><button class="btn" id="vlc">Crea stanza</button></p><div class="cdrow"><input id="vli" class="cd" maxlength="4" placeholder="Codice stanza" autocomplete="off" autocapitalize="characters"><button class="btn sm b3" id="vlj" style="min-width:0">Entra</button></div><p><button class="btn b2" id="vlx">Indietro</button></p></div><div id="vl2" style="display:none"><div id="vlk"></div><div id="vlp"></div><p><button class="btn b3" id="vlg">Avvia partita</button></p><p><button class="btn b2" id="vlq">Esci dalla stanza</button></p></div><p id="vlm"></p><small>Fino a 6 giocatori. Usa ◀ ▶ per muoverti. Con Salta atterri sulla testa degli altri per colpirli, con Scivola spingi via chi è a terra. Attento a casse e buchi!</small></div></div>
